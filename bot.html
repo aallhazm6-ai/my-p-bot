@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mozo Store 🍌</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        :root { --gold: #FFD700; --bg: #000; --card: #111; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', Tahoma, sans-serif; margin: 0; text-align: center; overflow-x: hidden; }
+        
+        .header { padding: 25px; border-bottom: 2px dashed var(--gold); background: linear-gradient(to bottom, #111, #000); }
+        .bal-box { background: #222; padding: 10px 25px; border-radius: 50px; border: 2px solid var(--gold); display: inline-flex; align-items: center; gap: 10px; font-size: 22px; margin-top: 10px; box-shadow: 0 0 15px rgba(255,215,0,0.2); }
+        .plus-btn { background: var(--gold); color: black; width: 25px; height: 25px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; cursor: pointer; }
+
+        .tabs { display: flex; gap: 10px; padding: 20px; }
+        .tab { flex: 1; padding: 12px; background: var(--card); border-radius: 12px; font-weight: bold; color: #666; cursor: pointer; transition: 0.3s; }
+        .tab.active { background: var(--gold); color: black; box-shadow: 0 0 20px var(--gold); }
+
+        .container { padding: 0 15px 100px 15px; }
+        .section { display: none; }
+        .active-section { display: block; }
+
+        .card { background: var(--card); border-radius: 20px; padding: 20px; border: 1px solid #222; margin-bottom: 20px; transition: 0.3s; }
+        .card:active { transform: scale(0.9) rotate(3deg); }
+        .card i { font-size: 50px; display: block; margin-bottom: 10px; }
+        .price { color: var(--gold); font-weight: bold; display: block; margin: 10px 0; }
+
+        .buy-btn { background: var(--gold); color: black; border: none; padding: 12px 30px; border-radius: 10px; font-weight: bold; width: 100%; cursor: pointer; }
+
+        .footer-nav { position: fixed; bottom: 0; width: 100%; background: #111; display: flex; justify-content: space-around; padding: 15px 0; border-top: 1px solid #333; }
+        .nav-item { color: #555; font-size: 12px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="header animate__animated animate__fadeInDown">
+        <h1 style="margin:0; font-size: 28px;">🍌 موزو ستور</h1>
+        <div class="bal-box">
+            <span id="uBal">0</span> 🍌
+            <div class="plus-btn" onclick="tg.showAlert('بطل شحاتة وكلم ماروان يشحنلك! 😂')">+</div>
+        </div>
+        <p style="color:#555; font-size:12px; margin-top:10px;">رصيدك ده يمشيك جنب الحيط بس! 😂</p>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" id="t-vip" onclick="show('vip')">💎 حاجات بفلوس</div>
+        <div class="tab" id="t-free" onclick="show('free')">🎁 حاجات ببلاش</div>
+    </div>
+
+    <div class="container">
+        <div id="vip" class="section active-section">
+            <div class="card animate__animated animate__backInLeft" onclick="buy('t1', 100)">
+                <i>🔓</i>
+                <b>ثغرة فك حظر "الديناصور"</b>
+                <span class="price">100 موزة</span>
+                <button class="buy-btn">اشترِ يا برنس</button>
+            </div>
+        </div>
+
+        <div id="free" class="section">
+            <div class="card animate__animated animate__backInRight" style="border-color: #00ffcc;">
+                <i>📧</i>
+                <b>بريد مؤقت (للحوارات)</b>
+                <span class="price" style="color:#00ffcc">مجاني يا بلاش!</span>
+                <button class="buy-btn" style="background:#00ffcc;" onclick="runFree()">هاتها بسرعة</button>
+            </div>
+            <p style="color:#444">ببلاش أهو.. متفضحناش بقا! 😂</p>
+        </div>
+    </div>
+
+    <div class="footer-nav">
+        <div class="nav-item" onclick="location.reload()">🏠 الرئيسية</div>
+        <div class="nav-item" onclick="copyInvite()">👥 ادعُ صحابك</div>
+        <div class="nav-item" onclick="tg.showAlert('المطور ماروان نايم.. ابعتله بعدين! 💤')">👑 المطور</div>
+    </div>
+
+    <script>
+        let tg = window.Telegram.WebApp;
+        tg.expand();
+        const urlParams = new URLSearchParams(window.location.search);
+        document.getElementById('uBal').innerText = urlParams.get('balance') || '0';
+
+        function show(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active-section'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(id).classList.add('active-section');
+            if(id === 'vip') document.getElementById('t-vip').classList.add('active');
+            if(id === 'free') document.getElementById('t-free').classList.add('active');
+        }
+
+        function buy(id, price) {
+            let bal = parseInt(document.getElementById('uBal').innerText);
+            if(bal < price) {
+                tg.HapticFeedback.notificationOccurred('error');
+                tg.showAlert("❌ يا فقر! رصيدك مش كفاية.. اشحن موز الأول! 😂");
+            } else {
+                tg.showConfirm("هتدفع " + price + " موزة؟ مفيش ترجيع يا وحش! 😉", (ok) => {
+                    if(ok) {
+                        tg.sendData("buy_" + id);
+                        tg.showAlert("✅ وصلتك في شات البوت.. اخرج واطمن على الأمانة 🕵️", () => {
+                            tg.close();
+                        });
+                    }
+                });
+            }
+        }
+
+        function runFree() {
+            tg.sendData("tool_temp_mail");
+            tg.showAlert("🎁 بعتلك الأداة في الشات.. اخرج وشوفها!", () => tg.close());
+        }
+
+        function copyInvite() {
+            let link = "https://t.me/MozoBot?start=" + urlParams.get('id');
+            navigator.clipboard.writeText(link);
+            tg.showAlert("🔗 تم نسخ رابط دعوتك! ابعته لصحابك وجمع موز.");
+        }
+    </script>
+</body>
+  </html>
+  
